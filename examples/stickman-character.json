@@ -1,0 +1,10 @@
+{
+  "name": "Blue-cap stickman",
+  "appearance": "simple black stick figure, round head, blue cap",
+  "outfit": "blue cap, no other clothing, one blue accent colour",
+  "signature_items": ["small robot sidekick"],
+  "colours": ["white background", "black lines", "blue accent"],
+  "never_change": ["cap colour", "line style", "robot design"],
+  "style": "clean white background, black stickman, big hand-lettered keywords, educational explainer",
+  "aspect_ratio": "9:16 vertical"
+}
