@@ -1,0 +1,22 @@
+{
+  "name": "Altgard, voxel hero",
+  "appearance": "blocky voxel hero, brown pixel hair and beard, teal eyes",
+  "outfit": "tan tunic, brown belts and pouches, light rune shoulder plates",
+  "signature_items": [
+    "stone rune sword",
+    "mother's lantern"
+  ],
+  "colours": [
+    "tan",
+    "brown",
+    "teal"
+  ],
+  "never_change": [
+    "face",
+    "hair",
+    "outfit",
+    "sword"
+  ],
+  "style": "large cubic voxels, pixelated face, Minecraft-like, not realistic",
+  "aspect_ratio": "9:16 vertical"
+}
