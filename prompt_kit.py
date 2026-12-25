@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
-import argparse, json
+"""Build a reusable character-lock block and inject it into scene prompts."""
+import argparse, json, sys
 NEGATIVE="no face change, no outfit change, no extra limbs, no distorted hands, no text, no watermark, no realistic photo look unless specified"
+REQUIRED=("name","appearance","outfit")
+def validate_sheet(c):
+    """Return a list of problems with a character sheet (empty = usable)."""
+    if not isinstance(c,dict): return ["character sheet must be a JSON object"]
+    problems=[]
+    for key in REQUIRED:
+        if not str(c.get(key,"")).strip(): problems.append(f"missing or empty: {key}")
+    for key in ("signature_items","colours","never_change"):
+        if key in c and not isinstance(c[key],list): problems.append(f"{key} must be a list")
+    return problems
 def lock_block(c):
     parts=[f"Character lock: {c['name']}",c["appearance"],c["outfit"]]
     if c.get("signature_items"): parts.append("always carries: "+", ".join(c["signature_items"]))
@@ -20,11 +31,25 @@ def check_prompt(c,prompt):
     for item in c.get("signature_items",[]):
         if item.lower().split()[0] not in low: missing.append("signature item: "+item)
     return missing
-def main():
-    p=argparse.ArgumentParser(); p.add_argument("sheet"); p.add_argument("--scene"); p.add_argument("--tool",default="generic",choices=["veo","gemini","generic"]); p.add_argument("--check")
-    a=p.parse_args(); c=json.load(open(a.sheet))
-    if a.check:
-        m=check_prompt(c,a.check); print("OK: lock traits present" if not m else "Missing lock traits:\n- "+"\n- ".join(m)); return
-    if not a.scene: p.error("give --scene or --check")
-    print(build_prompt(c,a.scene,a.tool))
-if __name__=="__main__": main()
+def main(argv=None):
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument("sheet"); p.add_argument("--scene"); p.add_argument("--tool",default="generic",choices=["veo","gemini","generic"]); p.add_argument("--camera",default="medium shot, slow push-in",help="camera direction, e.g. 'close-up, static'"); p.add_argument("--check"); p.add_argument("--json",action="store_true",help="emit JSON for pipelines")
+    a=p.parse_args(argv)
+    try:
+        with open(a.sheet) as fh: c=json.load(fh)
+    except (OSError,json.JSONDecodeError) as e:
+        print(f"error: cannot read character sheet: {e}",file=sys.stderr); return 2
+    problems=validate_sheet(c)
+    if problems:
+        print("error: invalid character sheet:\n- "+"\n- ".join(problems),file=sys.stderr); return 2
+    if a.check is not None:
+        if not a.check.strip(): p.error("--check needs a non-empty prompt")
+        m=check_prompt(c,a.check)
+        if a.json: print(json.dumps({"ok":not m,"missing":m},indent=2))
+        else: print("OK: lock traits present" if not m else "Missing lock traits:\n- "+"\n- ".join(m))
+        return 0 if not m else 1
+    if not a.scene or not a.scene.strip(): p.error("give --scene or --check")
+    prompt=build_prompt(c,a.scene,a.tool,a.camera)
+    if a.json: print(json.dumps({"character":c["name"],"tool":a.tool,"camera":a.camera,"lock_block":lock_block(c),"prompt":prompt,"negative":NEGATIVE},indent=2))
+    else: print(prompt)
+    return 0
+if __name__=="__main__": sys.exit(main())
