@@ -11,6 +11,12 @@ class T(unittest.TestCase):
         self.assertEqual(validate_sheet(C),[])
         self.assertTrue(validate_sheet({"name":"  "}))
         self.assertTrue(validate_sheet({**C,"colours":"teal"}))
+    def test_validate_sheet_rejects_bad_types(self):
+        self.assertTrue(validate_sheet({**C,"name":123}))
+        self.assertTrue(validate_sheet({**C,"colours":[123]}))
+        self.assertTrue(validate_sheet({**C,"signature_items":[""]}))
+        self.assertTrue(validate_sheet({**C,"never_change":["  "]}))
+        self.assertTrue(validate_sheet({**C,"style":None}))
     def test_camera_reaches_prompt(self): self.assertIn("close-up, static",build_prompt(C,"desert",camera="close-up, static"))
     def test_json_scene_output(self):
         import contextlib,io

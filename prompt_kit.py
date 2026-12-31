@@ -8,9 +8,13 @@ def validate_sheet(c):
     if not isinstance(c,dict): return ["character sheet must be a JSON object"]
     problems=[]
     for key in REQUIRED:
-        if not str(c.get(key,"")).strip(): problems.append(f"missing or empty: {key}")
+        if not isinstance(c.get(key),str) or not c[key].strip(): problems.append(f"missing or empty: {key}")
+    for key in ("style","aspect_ratio"):
+        if key in c and (not isinstance(c[key],str) or not c[key].strip()): problems.append(f"{key} must be a non-empty string")
     for key in ("signature_items","colours","never_change"):
-        if key in c and not isinstance(c[key],list): problems.append(f"{key} must be a list")
+        if key not in c: continue
+        if not isinstance(c[key],list): problems.append(f"{key} must be a list")
+        elif any(not isinstance(item,str) or not item.strip() for item in c[key]): problems.append(f"{key} items must be non-empty strings")
     return problems
 def lock_block(c):
     parts=[f"Character lock: {c['name']}",c["appearance"],c["outfit"]]
